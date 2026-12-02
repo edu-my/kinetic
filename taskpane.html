@@ -10,68 +10,112 @@
   <link rel="stylesheet" href="taskpane.css" />
 </head>
 <body>
-  <!-- ============ [SECTION: HEADER] ============ -->
-  <header class="top">
-    <div class="brand"><span class="mark"></span>Kinetic</div>
-    <div class="selection" id="selection"></div>
-  </header>
+<main class="layout">
 
-  <!-- ============ [SECTION: PREVIEW] ============ -->
-  <section class="preview">
-    <div class="stage" id="stage"></div>
-    <div class="scrub"><div id="scrub"></div></div>
-    <div class="preview-bar">
-      <div>
-        <div class="preset-title" id="preset-title"></div>
-        <div class="entries" id="entries"></div>
-      </div>
-      <button class="ghost" id="replay" title="Replay">↻</button>
-    </div>
-    <input id="preview-text" class="preview-text" value="KINETIC" maxlength="24" aria-label="Preview text" />
-  </section>
+  <!-- ============ [SECTION: LEFT / PINNED: header + preview + timeline] ============ -->
+  <section class="pinned">
+    <header class="top">
+      <div class="brand"><span class="mark"></span>Kinetic <span class="ver">0.3</span></div>
+      <div class="selection" id="selection"></div>
+    </header>
 
-  <!-- ============ [SECTION: LIBRARY] ============ -->
-  <nav class="tabs" id="tabs"></nav>
-  <section class="presets" id="presets"></section>
-
-  <!-- ============ [SECTION: CONTROLS] ============ -->
-  <section class="controls">
-    <div class="row">
-      <label>Animate as</label>
-      <div class="seg">
-        <button data-mode="split" id="mode-split">Letters</button>
-        <button data-mode="whole">Whole object</button>
+    <div class="preview">
+      <div class="stage" id="stage"></div>
+      <div class="scrub"><div id="scrub"></div></div>
+      <div class="preview-bar">
+        <div class="pb-text">
+          <div class="preset-title" id="preset-title"></div>
+          <div class="entries" id="entries"></div>
+        </div>
+        <input id="preview-text" class="preview-text" value="KINETIC" maxlength="24" aria-label="Preview text" title="Preview text" />
+        <button class="ghost icon" id="replay" title="Replay">↻</button>
       </div>
-    </div>
-    <div class="row">
-      <label for="total">Total time <span id="total-val"></span></label>
-      <input type="range" id="total" min="400" max="3500" step="50" />
-    </div>
-    <div class="row">
-      <label for="spread">Stagger <span id="spread-val"></span></label>
-      <input type="range" id="spread" min="0" max="85" step="1" />
-    </div>
-    <div class="row">
-      <label for="order">Order</label>
-      <select id="order"></select>
-    </div>
-    <div class="row">
-      <label>Start</label>
-      <div class="seg">
-        <button data-trigger="click">On click</button>
-        <button data-trigger="with">With previous</button>
-        <button data-trigger="after">After previous</button>
-      </div>
+      <svg class="timeline" id="timeline" aria-label="Timeline"></svg>
     </div>
   </section>
 
-  <!-- ============ [SECTION: ACTIONS] ============ -->
-  <footer class="actions">
-    <button class="primary" id="apply">Apply to slide</button>
-    <button class="ghost wide" id="undo" disabled>Undo last apply</button>
-    <div class="status" id="status">Added after any animation already on the slide. Nothing existing is removed.</div>
-  </footer>
+  <!-- ============ [SECTION: RIGHT / SCROLLS: library + controls] ============ -->
+  <section class="scroller">
+    <!-- [SECTION: VIEW SWITCH] -->
+    <div class="viewswitch seg">
+      <button data-view="presets" class="on">Presets</button>
+      <button data-view="direct">Auto-Direct <span class="new">NEW</span></button>
+    </div>
 
-  <script type="module" src="src/app.js"></script>
+    <!-- ============ [SECTION: AUTO-DIRECT PANEL] ============ -->
+    <div id="direct-view" hidden>
+      <section class="panel">
+        <div class="panel-head row-between">Auto-Direct <button class="ghost icon" id="read-slide" title="Read the slide again">↻ Read slide</button></div>
+        <div class="direct-summary" id="direct-summary"></div>
+        <div class="styles" id="styles"></div>
+        <div class="roles" id="roles"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">Rhythm</div>
+        <div class="row"><label for="pace">Pace <span id="pace-val"></span></label><input type="range" id="pace" min="50" max="200" /></div>
+        <div class="row"><label for="overlap">Overlap <span id="overlap-val"></span></label><input type="range" id="overlap" min="0" max="85" /></div>
+        <div class="row">
+          <label>Start</label>
+          <div class="seg">
+            <button data-dstart="auto">Automatic</button>
+            <button data-dstart="click">One click</button>
+            <button data-dstart="each">Click per role</button>
+          </div>
+        </div>
+      </section>
+      <footer class="actions">
+        <button class="primary" id="apply-direct">Direct this slide</button>
+        <button class="ghost wide" id="undo-direct" disabled>Undo last apply</button>
+        <div class="status" id="status-direct">Objects that already have animation are left as they are.</div>
+      </footer>
+    </div>
+
+    <!-- ============ [SECTION: PRESETS PANEL] ============ -->
+    <div id="preset-view">
+    <nav class="tabs" id="tabs"></nav>
+    <section class="presets" id="presets"></section>
+
+    <!-- [SECTION: FEEL] physics knobs + motion curve -->
+    <section class="panel">
+      <div class="panel-head">Feel</div>
+      <svg class="curve" id="curve" aria-label="Motion curve"></svg>
+      <div class="knobs">
+        <div class="row"><label for="bounce">Bounce <span id="bounce-val"></span></label><input type="range" id="bounce" min="0" max="100" /></div>
+        <div class="row"><label for="snap">Snap <span id="snap-val"></span></label><input type="range" id="snap" min="0" max="100" /></div>
+        <div class="row"><label for="intensity">Intensity <span id="intensity-val"></span></label><input type="range" id="intensity" min="0" max="100" /></div>
+      </div>
+    </section>
+
+    <!-- [SECTION: CHOREOGRAPHY] timing across pieces -->
+    <section class="panel">
+      <div class="panel-head">Choreography</div>
+      <div class="row">
+        <div class="seg">
+          <button data-mode="split" id="mode-split">Letters</button>
+          <button data-mode="whole">Whole object</button>
+        </div>
+      </div>
+      <div class="row"><label for="total">Total time <span id="total-val"></span></label><input type="range" id="total" min="400" max="3500" step="50" /></div>
+      <div class="row"><label for="spread">Stagger <span id="spread-val"></span></label><input type="range" id="spread" min="0" max="85" step="1" /></div>
+      <div class="row"><label for="order">Order</label><select id="order"></select></div>
+      <div class="row">
+        <label>Start</label>
+        <div class="seg">
+          <button data-trigger="click">On click</button>
+          <button data-trigger="with">With previous</button>
+          <button data-trigger="after">After previous</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="actions">
+      <button class="primary" id="apply">Apply to slide</button>
+      <button class="ghost wide" id="undo" disabled>Undo last apply</button>
+      <div class="status" id="status">Added after any animation already on the slide. Nothing existing is removed.</div>
+    </footer>
+    </div>
+  </section>
+</main>
+<script type="module" src="src/app.js"></script>
 </body>
 </html>
